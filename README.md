@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+﻿# MisNotas
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación de tareas con Expo SDK 58 y TypeScript. Interfaz en español y código en inglés.
 
-## Get started
+## Uso
 
-1. Install dependencies
+Requiere Node.js 24. Usa una versión de Node activa en tu terminal.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Permite crear tareas con notas, editarlas, completarlas, buscarlas sin distinguir acentos y filtrar por estado. El borrado pide confirmación y permite deshacer desde el aviso. Los datos se guardan en el dispositivo con AsyncStorage, sin cuenta ni servidor.
 
-### Other setup steps
+## Comprobaciones
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```sh
+npm test
+npm run typecheck
+npm run lint
+npx expo export --platform web
+```
 
-## Learn more
+Se escribieron y ejecutaron primero las pruebas del dominio, comprobando el fallo inicial antes de implementar las funciones. Cubren validación, edición inmutable, búsqueda, filtros y lectura de datos corruptos. No son pruebas de interacción ni sustituyen las pruebas en dispositivos.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Organización
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- `src/app`: rutas y configuración de Expo Router.
+- `src/features/tasks/task.ts`: modelo, validación y operaciones puras.
+- `src/features/tasks/task-repository.ts`: contrato de persistencia y adaptador de AsyncStorage.
+- `src/features/tasks/use-tasks.ts`: carga y cambios; recibe un repositorio para permitir sustituir el almacenamiento.
+- `src/features/tasks/task-screen.tsx`: presentación y acciones de la pantalla.
+- `tests`: pruebas con el ejecutor integrado de Node, sin dependencias de pruebas adicionales.
 
-## Join the community
+La separación mantiene la lógica independiente de React y del almacenamiento, siguiendo responsabilidad única e inversión de dependencias sin añadir capas innecesarias.
 
-Join our community of developers creating universal apps.
+## Diseño
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Componentes de React Native, listas virtualizadas, áreas táctiles de al menos 48 puntos, etiquetas para lectores de pantalla, tipografía del sistema, modo oscuro y espacio seguro. La forma del control de completado se adapta a iOS y Android. El diseño toma criterios de Material Design y Human Interface Guidelines; requiere validación visual y de accesibilidad en ambas plataformas.
+
+## Referencias
+
+- [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/)
+- [AsyncStorage para SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/)
+- [Componentes nativos](https://reactnative.dev/docs/components-and-apis)
+
+Pendiente de comprobar manualmente en Android e iOS: teclado, lector de pantalla, texto ampliado y persistencia después de cerrar la aplicación. Los iconos de instalación siguen siendo los de la plantilla inicial.
