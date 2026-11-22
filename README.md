@@ -1,17 +1,28 @@
-﻿# MisNotas
+# MisEventos
 
-Aplicación de tareas con Expo SDK 58 y TypeScript. Interfaz en español y código en inglés.
+Aplicación para registrar problemas en la ciudad con Expo SDK 58, React Native, Expo Router y TypeScript. Capacitor ejecuta la exportación web de Expo en Android e iOS y habilita el acceso a la cámara y la geolocalización.
 
-## Uso
+Para crear un evento, escribe un título, toma una foto con la cámara y guarda. La aplicación registra la ubicación del dispositivo al guardar. Puedes buscar, editar, filtrar, eliminar y marcar eventos como completados. Los eventos y sus fotos se guardan en el dispositivo. La aplicación comienza con una lista de eventos vacía.
 
-Requiere Node.js 24. Usa una versión de Node activa en tu terminal.
+## Ejecutar en Android o iOS
+
+Usa Node.js 24 y prepara Android Studio para Android o Xcode en macOS para iOS. Para probar la cámara y la ubicación, utiliza un dispositivo físico.
 
 ```sh
 npm ci
-npm start
+npm run build:mobile
 ```
 
-Permite crear tareas con notas, editarlas, completarlas, buscarlas sin distinguir acentos y filtrar por estado. El borrado pide confirmación y permite deshacer desde el aviso. Los datos se guardan en el dispositivo con AsyncStorage, sin cuenta ni servidor.
+Genera el proyecto correspondiente una sola vez.
+
+```sh
+npx cap add android
+npx cap add ios --packagemanager SPM
+```
+
+Después de modificar la app, ejecuta `npm run sync:mobile` para exportar y sincronizar los proyectos generados. La sincronización aplica los permisos nativos. Para abrir el proyecto de tu plataforma, usa `npx cap open android` o `npx cap open ios`.
+
+Para previsualizar la interfaz en el navegador, puedes ejecutar `npm start` y presionar `w`. El registro con cámara se prueba desde la aplicación de Capacitor.
 
 ## Comprobaciones
 
@@ -19,30 +30,12 @@ Permite crear tareas con notas, editarlas, completarlas, buscarlas sin distingui
 npm test
 npm run typecheck
 npm run lint
-npx expo export --platform web
+npm run build:mobile
 ```
 
-Se escribieron y ejecutaron primero las pruebas del dominio, comprobando el fallo inicial antes de implementar las funciones. Cubren validación, edición inmutable, búsqueda, filtros y lectura de datos corruptos. No son pruebas de interacción ni sustituyen las pruebas en dispositivos.
-
-## Organización
-
-- `src/app`: rutas y configuración de Expo Router.
-- `src/features/tasks/task.ts`: modelo, validación y operaciones puras.
-- `src/features/tasks/task-repository.ts`: contrato de persistencia y adaptador de AsyncStorage.
-- `src/features/tasks/use-tasks.ts`: carga y cambios; recibe un repositorio para permitir sustituir el almacenamiento.
-- `src/features/tasks/task-screen.tsx`: presentación y acciones de la pantalla.
-- `tests`: pruebas con el ejecutor integrado de Node, sin dependencias de pruebas adicionales.
-
-La separación mantiene la lógica independiente de React y del almacenamiento, siguiendo responsabilidad única e inversión de dependencias sin añadir capas innecesarias.
-
-## Diseño
-
-Componentes de React Native, listas virtualizadas, áreas táctiles de al menos 48 puntos, etiquetas para lectores de pantalla, tipografía del sistema, modo oscuro y espacio seguro. La forma del control de completado se adapta a iOS y Android. El diseño toma criterios de Material Design y Human Interface Guidelines; requiere validación visual y de accesibilidad en ambas plataformas.
-
-## Referencias
+## Documentación
 
 - [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/)
-- [AsyncStorage para SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/)
-- [Componentes nativos](https://reactnative.dev/docs/components-and-apis)
-
-Pendiente de comprobar manualmente en Android e iOS: teclado, lector de pantalla, texto ampliado y persistencia después de cerrar la aplicación. Los iconos de instalación siguen siendo los de la plantilla inicial.
+- [Flujo de desarrollo con Capacitor](https://capacitorjs.com/docs/basics/workflow)
+- [Cámara](https://capacitorjs.com/docs/apis/camera)
+- [Geolocalización](https://capacitorjs.com/docs/apis/geolocation)

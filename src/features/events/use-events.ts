@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Task } from './task';
-import { taskRepository, type TaskRepository } from './task-repository';
-export function useTasks(repository: TaskRepository = taskRepository) {
-  const [tasks, setTasks] = useState<Task[]>([]);
+import type { Event } from './event';
+import { eventRepository, type EventRepository } from './event-repository';
+export function useEvents(repository: EventRepository = eventRepository) {
+  const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const current = useRef<Task[]>([]);
+  const current = useRef<Event[]>([]);
   const busy = useRef(false);
   const load = useCallback(() => {
     return repository.load().then(stored => {
       setError(null);
       current.current = stored;
-      setTasks(stored);
+      setEvents(stored);
     }).catch(() => {
-      setError('No se pudieron cargar tus tareas. Vuelve a intentarlo.');
+      setError('No se pudieron cargar tus eventos. Vuelve a intentarlo.');
     }).finally(() => { setLoading(false); });
   }, [repository]);
   useEffect(() => { void load(); }, [load]);
-  async function change(transform: (previous: Task[]) => Task[]): Promise<boolean> {
+  async function change(transform: (previous: Event[]) => Event[]): Promise<boolean> {
     if (busy.current || loading || error) return false;
     busy.current = true;
     setSaving(true);
@@ -26,7 +26,7 @@ export function useTasks(repository: TaskRepository = taskRepository) {
       const next = transform(current.current);
       await repository.save(next);
       current.current = next;
-      setTasks(next);
+      setEvents(next);
       return true;
     } finally { busy.current = false; setSaving(false); }
   }
@@ -34,5 +34,5 @@ export function useTasks(repository: TaskRepository = taskRepository) {
     setLoading(true);
     return load();
   }
-  return { tasks, loading, saving, error, reload, change };
+  return { events, loading, saving, error, reload, change };
 }

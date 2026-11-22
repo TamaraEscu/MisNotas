@@ -1,1 +1,1 @@
-export { default } from '@/features/tasks/task-screen';
+export { default } from '@/features/events/event-screen';
