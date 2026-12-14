@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Event } from './event';
-import { eventRepository, type EventRepository } from './event-repository';
-export function useEvents(repository: EventRepository = eventRepository) {
+import type { EventRepository } from './event-repository';
+export function useEvents(repository: EventRepository) {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

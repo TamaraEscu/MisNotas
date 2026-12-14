@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# Copias de respaldo
+*.bak
+
+# Capturas generadas durante las pruebas automatizadas
+cp02-error.png
+cp03-error.png
+cp03-exitoso.png

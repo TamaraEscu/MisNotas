@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { logoutUser } from '../auth/auth-service';
 import { createEvent, selectEvents, updateEvent, type Event, type EventFilter } from './event';
 import { deleteEventPhoto, getEventLocation, getEventPhotoUrl, saveEventPhoto, takeEventPhoto } from './event-device';
+import { createEventRepository } from './event-repository';
 import { useEvents } from './use-events';
-
 const light = { background: '#FAF9F6', surface: '#FFFFFF', text: '#252923', muted: '#646B62', line: '#DADDD5', accent: '#385D42', tint: '#E7EEE4', danger: '#A12E28' };
 const dark: typeof light = { background: '#171B17', surface: '#222822', text: '#EFF2E9', muted: '#B0B9AB', line: '#424B40', accent: '#B4D3AC', tint: '#303F30', danger: '#FFB4AB' };
 const filters: { value: EventFilter; label: string }[] = [
@@ -29,9 +30,10 @@ function Action({ label, onPress, colors, primary = false, disabled = false }: {
   </Pressable>;
 }
 
-export default function EventScreen() {
+export default function EventScreen({ userId }: { userId: string }) {
   const colors = useColorScheme() === 'dark' ? dark : light;
-  const { events, loading, saving, error, reload, change } = useEvents();
+  const repository = useMemo(() => createEventRepository(userId), [userId]);
+const { events, loading, saving, error, reload, change } = useEvents(repository);
   const [filter, setFilter] = useState<EventFilter>('all');
   const [query, setQuery] = useState('');
   const [editor, setEditor] = useState<{ event?: Event } | null>(null);
@@ -48,6 +50,14 @@ export default function EventScreen() {
   const pending = events.filter(event => !event.completed).length;
   const visible = selectEvents(events, filter, query);
   const textColor = { color: colors.text };
+
+  async function handleLogout() {
+    try {
+        await logoutUser();
+    } catch {
+        setMessage('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+    }
+}
 
   function openEditor(event?: Event) {
     const session = ++editorSession.current;
@@ -157,8 +167,23 @@ export default function EventScreen() {
     <StatusBar barStyle={colors === dark ? 'light-content' : 'dark-content'} />
     <View style={styles.page}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.brand, textColor]}>MisEventos</Text>
-        <Text style={[styles.caption, { color: colors.muted }]}>Reporta incidentes en tu ciudad.</Text>
+        <View style={styles.heading}>
+          <View style={styles.grow}>
+            <Text accessibilityRole="header" style={[styles.brand, textColor]}>
+            MisEventos
+            </Text>
+            <Text style={[styles.caption, { color: colors.muted }]}>
+             Reporta incidentes en tu ciudad.
+             </Text>
+          </View>
+
+          <Action
+            label="Cerrar sesión"
+            onPress={() => { void handleLogout(); }}
+            colors={colors}
+            disabled={saving || !!deviceWork}
+          />
+        </View>
       </View>
       <View style={styles.heading}>
         <View style={styles.grow}>
